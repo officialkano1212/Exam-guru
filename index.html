@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EXAM GURU</title>
+<style>
+:root{--navy:#142e55;--blue:#2463eb;--bg:#f4f7fb;--ink:#182338;--muted:#66748a;--line:#dce4ef;--green:#13865c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:linear-gradient(120deg,#102747,#24528a);color:white;padding:22px max(18px,calc((100% - 1080px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-size:25px;font-weight:850;letter-spacing:1px}.tag{font-size:12px;color:#d6e5ff}
+button,select,input{font:inherit}button{border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}button.secondary{background:#e9eff8;color:#20324e}button.danger{background:#b93838}button:disabled{opacity:.45;cursor:not-allowed}
+.wrap{max-width:1080px;margin:24px auto;padding:0 16px}.hero{background:white;border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:18px;box-shadow:0 6px 22px #1d35570a}.hero h1{margin:0 0 7px;font-size:26px}.muted{color:var(--muted)}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tab{background:#e8eef7;color:#263955}.tab.active{background:var(--navy);color:white}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:13px;font-weight:700;color:#44536a}.field input,.field select{width:100%;padding:11px;border:1px solid #ccd7e5;border-radius:9px;background:white;color:var(--ink)}h2{font-size:19px;margin:0 0 14px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.hidden{display:none!important}.notice{padding:12px;border-radius:10px;background:#eef5ff;color:#24436d;font-size:13px;margin:12px 0}.warning{background:#fff5e8;color:#7c4b0a}.success{background:#eaf8f1;color:#126344}.question{border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0}.question strong{display:block;margin-bottom:10px}.choices{display:flex;gap:8px;flex-wrap:wrap}.choice{border:1px solid #cbd6e5;background:#fff;color:#263955;min-width:44px}.choice.selected{background:#dce9ff;border:2px solid var(--blue);color:#123d91}.result{display:flex;gap:12px;flex-wrap:wrap}.metric{background:#f2f6fc;border-radius:12px;padding:14px;min-width:115px;flex:1}.metric b{display:block;font-size:24px}.small{font-size:12px}.listitem{padding:12px 0;border-bottom:1px solid var(--line)}footer{text-align:center;color:var(--muted);font-size:12px;padding:28px 15px}
+@media(max-width:600px){.hero{padding:18px}.panel{padding:15px}.brand{font-size:22px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">🎓 EXAM GURU</div><div class="tag" data-en="All India State Exam Answer Key Portal" data-hi="सभी राज्यों की परीक्षा उत्तर कुंजी पोर्टल">All India State Exam Answer Key Portal</div></div><div class="actions" style="margin:0"><button class="secondary" id="langBtn" onclick="toggleLang()">हिंदी</button><button class="secondary" onclick="showAdmin()">Admin Panel</button></div></header>
+<main class="wrap">
+<section class="hero"><h1 data-en="Check your exam answers" data-hi="अपने परीक्षा के उत्तर जाँचें">Check your exam answers</h1><div class="muted" data-en="Choose your state, exam date, shift and paper code/symbol. Then fill the virtual OMR or upload your response PDF." data-hi="अपना राज्य, परीक्षा, तारीख, शिफ्ट और पेपर कोड/चिह्न चुनें। फिर वर्चुअल OMR भरें या अपनी Response PDF अपलोड करें।">Choose your state, exam date, shift and paper code/symbol. Then fill the virtual OMR or upload your response PDF.</div></section>
+<div class="tabs"><button class="tab active" id="studentTab" onclick="showStudent()" data-en="Student" data-hi="विद्यार्थी">Student</button><button class="tab" id="adminTab" onclick="showAdmin()" data-en="Admin" data-hi="एडमिन">Admin</button></div>
+<section id="student">
+<div class="panel"><h2 data-en="Select your paper" data-hi="अपना पेपर चुनें">Select your paper</h2>
+<div class="grid">
+<div class="field"><label data-en="State" data-hi="राज्य">State</label><select id="state"><option value="">Select state</option><option>Rajasthan</option><option>Uttar Pradesh</option><option>Haryana</option><option>Madhya Pradesh</option><option>Bihar</option><option>Other</option></select></div>
+<div class="field"><label data-en="Exam" data-hi="परीक्षा">Exam</label><select id="exam"><option value="">Select exam</option></select></div>
+<div class="field"><label data-en="Exam date" data-hi="परीक्षा की तारीख">Exam date</label><select id="date"><option value="">Select date</option></select></div>
+<div class="field"><label data-en="Shift" data-hi="शिफ्ट">Shift</label><select id="shift"><option value="">Select shift</option></select></div>
+<div class="field"><label data-en="Paper code / Symbol" data-hi="पेपर कोड / चिह्न">Paper code / Symbol</label><select id="paper"><option value="">Select paper code</option></select></div>
+</div>
+<div class="actions"><button onclick="loadPaper()" data-en="Continue" data-hi="आगे बढ़ें">Continue</button></div><div id="paperMsg" class="notice hidden"></div></div>
+<div id="answerArea" class="panel hidden"><h2 data-en="Enter your answers" data-hi="अपने उत्तर भरें">Enter your answers</h2>
+<div class="tabs"><button class="tab active" id="omrTab" onclick="switchMode('omr')" data-en="Virtual OMR" data-hi="वर्चुअल OMR">Virtual OMR</button><button class="tab" id="pdfTab" onclick="switchMode('pdf')" data-en="Response PDF" data-hi="Response PDF">Response PDF</button></div>
+<div id="omrMode"><div class="notice" data-en="Tap A, B, C or D for each question. You can change an answer before checking." data-hi="हर प्रश्न के लिए A, B, C या D चुनें। चेक करने से पहले उत्तर बदल सकते हैं।">Tap A, B, C or D for each question. You can change an answer before checking.</div><div id="questions"></div><div class="actions"><button onclick="checkAnswers()" data-en="Check my answers" data-hi="मेरे उत्तर चेक करें">Check my answers</button><button class="secondary" onclick="clearAnswers()" data-en="Clear" data-hi="हटाएँ">Clear</button></div><div id="result" class="hidden"></div></div>
+<div id="pdfMode" class="hidden"><div class="field"><label data-en="Upload response sheet PDF" data-hi="Response Sheet PDF अपलोड करें">Upload response sheet PDF</label><input id="pdfFile" type="file" accept="application/pdf"></div><div id="pdfPreview" class="notice warning">PDF upload preview is available in this starter version. Automatic answer extraction depends on the exam's official PDF layout; until that format is configured, enter answers in Virtual OMR to calculate the score.</div><div id="pdfFrame"></div></div>
+</div></section>
+
+<section id="sscAuto" class="panel">
+ <h2>⚡ SSC URL Auto Calculator</h2>
+ <p class="muted">Paste the public SSC answer-key / response-sheet URL. It must include both the candidate's chosen option and the official correct option.</p>
+ <div class="field"><label for="sscUrl">SSC Answer Key / Response Sheet URL</label><input id="sscUrl" type="url" placeholder="Paste public SSC URL here"></div>
+ <div class="grid" style="margin-top:12px">
+  <div class="field"><label>Marks for each correct answer</label><input id="sscMarks" type="number" step=".01" value="2"></div>
+  <div class="field"><label>Negative marks for each wrong answer</label><input id="sscNegative" type="number" step=".01" value=".5"></div>
+ </div>
+ <div class="actions"><button onclick="calculateFromUrl()">Calculate My Score</button><button class="secondary" onclick="openSscUrl()">Open URL</button><button class="secondary" onclick="clearSscData()">Clear</button></div>
+ <div id="sscStatus" class="notice hidden"></div><div id="sscResult" class="hidden"></div>
+</section>
+<section id="admin" class="hidden"><div class="panel"><h2 data-en="Admin access" data-hi="एडमिन लॉगिन">Admin access</h2><div id="setupNotice" class="notice">First time? Create your admin password. It is stored only in this browser in this demo.</div><div class="grid"><div class="field"><label id="passLabel">Create / enter admin password</label><input id="adminPass" type="password" placeholder="Enter password"></div></div><div class="actions"><button onclick="adminLogin()" id="loginBtn">Continue</button></div><div id="adminMsg" class="notice hidden"></div></div>
+<div id="adminTools" class="hidden">
+<div class="panel"><h2 data-en="Add exam / paper" data-hi="परीक्षा / पेपर जोड़ें">Add exam / paper</h2><div class="grid">
+<div class="field"><label>State</label><input id="aState" value="Rajasthan" placeholder="State"></div>
+<div class="field"><label>Exam name</label><input id="aExam" placeholder="e.g. CET Graduate Level"></div>
+<div class="field"><label>Exam date</label><input id="aDate" type="date"></div>
+<div class="field"><label>Shift</label><input id="aShift" placeholder="e.g. Shift 1"></div>
+<div class="field"><label>Paper code / Symbol</label><input id="aPaper" placeholder="e.g. Code A / symbol"></div>
+<div class="field"><label>Total questions</label><input id="aTotal" type="number" min="1" max="300" value="100"></div>
+<div class="field"><label>Marks for correct answer</label><input id="aCorrect" type="number" step=".01" value="1"></div>
+<div class="field"><label>Negative marks for wrong answer</label><input id="aNegative" type="number" step=".01" value="0"></div>
+</div><div class="notice">For every question, add the question text, options and the official correct answer. Students will see the question, their answer and the correct answer after checking.</div><div id="keyInputs"></div><div class="actions"><button onclick="savePaper()">Save answer key</button></div><div id="saveMsg" class="notice hidden"></div></div>
+<div class="panel"><h2>Saved papers</h2><div id="savedPapers"></div></div>
+</div></section>
+</main><footer>EXAM GURU · Starter demo · Paper data is managed by the site admin</footer>
+<script>
+let lang='en', current=null, answers={}, db=JSON.parse(localStorage.getItem('eg_papers')||'[]'), logged=false;
+const $=id=>document.getElementById(id);
+function t(en,hi){return lang==='hi'?hi:en}
+function toggleLang(){lang=lang==='en'?'hi':'en';$('langBtn').textContent=lang==='en'?'हिंदी':'English';document.querySelectorAll('[data-en]').forEach(e=>e.textContent=e.dataset[lang]);}
+function showStudent(){$('student').classList.remove('hidden');$('admin').classList.add('hidden');$('studentTab').classList.add('active');$('adminTab').classList.remove('active')}
+function showAdmin(){$('student').classList.add('hidden');$('admin').classList.remove('hidden');$('studentTab').classList.remove('active');$('adminTab').classList.add('active')}
+function unique(a){return [...new Set(a)]}
+function fillSelect(id,vals,placeholder){let s=$(id),old=s.value;s.innerHTML='<option value="">'+placeholder+'</option>';vals.forEach(v=>{let o=document.createElement('option');o.value=v;o.textContent=v;s.appendChild(o)});if(vals.includes(old))s.value=old}
+function refresh(){let state=$('state').value;fillSelect('exam',unique(db.filter(x=>x.state===state).map(x=>x.exam)),t('Select exam','परीक्षा चुनें'));fillSelect('date',[],'Select date');fillSelect('shift',[],'Select shift');fillSelect('paper',[],'Select paper code')}
+$('state').onchange=refresh;$('exam').onchange=()=>{let a=db.filter(x=>x.state===$('state').value&&x.exam===$('exam').value);fillSelect('date',unique(a.map(x=>x.date)),t('Select date','तारीख चुनें'));fillSelect('shift',[],'Select shift');fillSelect('paper',[],'Select paper code')};
+$('date').onchange=()=>{let a=db.filter(x=>x.state===$('state').value&&x.exam===$('exam').value&&x.date===$('date').value);fillSelect('shift',unique(a.map(x=>x.shift)),t('Select shift','शिफ्ट चुनें'));fillSelect('paper',[],'Select paper code')};
+$('shift').onchange=()=>{let a=db.filter(x=>x.state===$('state').value&&x.exam===$('exam').value&&x.date===$('date').value&&x.shift===$('shift').value);fillSelect('paper',a.map(x=>x.paper),t('Select paper code','पेपर कोड चुनें'))};
+function loadPaper(){current=db.find(x=>x.state===$('state').value&&x.exam===$('exam').value&&x.date===$('date').value&&x.shift===$('shift').value&&x.paper===$('paper').value);if(!current){$('paperMsg').textContent=t('Please select all paper details.','कृपया पेपर की पूरी जानकारी चुनें।');$('paperMsg').classList.remove('hidden');return}answers={};$('paperMsg').textContent=t('Paper loaded. Fill your answers below.','पेपर खुल गया है। नीचे अपने उत्तर भरें।');$('paperMsg').classList.remove('hidden');$('answerArea').classList.remove('hidden');renderQuestions();$('result').classList.add('hidden')}
+function renderQuestions(){
+ let root=$('questions');root.innerHTML='';
+ for(let i=1;i<=current.total;i++){
+  let q=(current.questions&&current.questions[i-1])||{text:'',options:['A','B','C','D']};
+  let d=document.createElement('div');d.className='question';
+  let title=document.createElement('strong');title.textContent=t('Question ','प्रश्न ')+i+'. '+(q.text||t('Question text not provided','प्रश्न का विवरण उपलब्ध नहीं'));d.appendChild(title);
+  let c=document.createElement('div');c.className='choices';
+  (q.options||['A','B','C','D']).forEach((opt,j)=>{
+   let letter=['A','B','C','D','E'][j]||String(j+1);
+   let b=document.createElement('button');b.className='choice'+(answers[i]===letter?' selected':'');
+   b.textContent=letter+'. '+(opt||'');b.onclick=()=>{answers[i]=letter;renderQuestions()};c.appendChild(b);
+  });
+  let clear=document.createElement('button');clear.className='secondary';clear.textContent=t('Clear','हटाएँ');clear.onclick=()=>{delete answers[i];renderQuestions()};c.appendChild(clear);
+  d.appendChild(c);root.appendChild(d);
+ }
+}
+function clearAnswers(){answers={};renderQuestions();$('result').classList.add('hidden')}
+function checkAnswers(){
+ let correct=0,wrong=0,blank=0,score=0,review='';
+ for(let i=1;i<=current.total;i++){
+  let q=(current.questions&&current.questions[i-1])||{},key=q.correct||current.key[i-1],ans=answers[i];
+  let hasKey=!!key, status='';
+  if(!ans){blank++;status=t('Not answered','उत्तर नहीं दिया')}
+  else if(!hasKey){status=t('Answer key not available','उत्तर कुंजी उपलब्ध नहीं')}
+  else if(ans===key){correct++;score+=Number(current.marks);status=t('Correct','सही')}
+  else{wrong++;score-=Number(current.negative);status=t('Incorrect','गलत')}
+  let chosen=ans||t('Not answered','उत्तर नहीं दिया');
+  let correctText=key?(key+'. '+((q.options||[])[['A','B','C','D','E'].indexOf(key)]||'')):t('Not provided','नहीं दिया गया');
+  review+='<div class="question"><strong>'+t('Question ','प्रश्न ')+i+'. '+(q.text||t('Question text not provided','प्रश्न का विवरण उपलब्ध नहीं'))+'</strong><div class="small">'+t('Your answer: ','आपका उत्तर: ')+chosen+'</div><div class="small">'+t('Correct answer: ','सही उत्तर: ')+correctText+'</div><div class="small" style="font-weight:800;color:'+(status===t('Correct','सही')?'#13865c':status===t('Incorrect','गलत')?'#b93838':'#66748a')+'">'+status+'</div></div>';
+ }
+ let r=$('result');r.className='panel';
+ r.innerHTML='<h2>'+t('Your result & answer review','आपका परिणाम और उत्तर समीक्षा')+'</h2><div class="result"><div class="metric"><b>'+correct+'</b><span>'+t('Correct','सही')+'</span></div><div class="metric"><b>'+wrong+'</b><span>'+t('Wrong','गलत')+'</span></div><div class="metric"><b>'+blank+'</b><span>'+t('Not answered','उत्तर नहीं दिया')+'</span></div><div class="metric"><b>'+score.toFixed(2)+'</b><span>'+t('Estimated marks','अनुमानित अंक')+'</span></div></div><h2 style="margin-top:18px">'+t('Question-wise answer review','प्रश्न के अनुसार उत्तर समीक्षा')+'</h2>'+review+'<p class="small muted">'+t('Estimated result based on the answer key and marking scheme entered by the admin.','यह एडमिन द्वारा डाली गई उत्तर कुंजी और मार्किंग स्कीम के आधार पर अनुमानित परिणाम है।')+'</p>';
+ r.classList.remove('hidden');
+}
+function switchMode(m){$('omrMode').classList.toggle('hidden',m!=='omr');$('pdfMode').classList.toggle('hidden',m!=='pdf');$('omrTab').classList.toggle('active',m==='omr');$('pdfTab').classList.toggle('active',m==='pdf')}
+$('pdfFile').onchange=e=>{let f=e.target.files[0];$('pdfFrame').innerHTML='';if(f){let u=URL.createObjectURL(f),fr=document.createElement('iframe');fr.src=u;fr.style='width:100%;height:520px;border:1px solid #ccd7e5;border-radius:10px;margin-top:12px';$('pdfFrame').appendChild(fr);$('pdfPreview').textContent=f.name+' — '+t('PDF preview opened. Automatic extraction is not enabled yet.','PDF प्रीव्यू खुल गया है। ऑटोमैटिक उत्तर पहचान अभी उपलब्ध नहीं है।')}}
+function adminLogin(){let p=$('adminPass').value;if(!p){adminMessage('Please enter a password.','कृपया पासवर्ड डालें।');return}let saved=localStorage.getItem('eg_admin');if(!saved){localStorage.setItem('eg_admin',p);saved=p;$('setupNotice').textContent='Admin password created in this browser.'}if(p!==saved){adminMessage('Incorrect password.','गलत पासवर्ड।');return}logged=true;$('adminTools').classList.remove('hidden');$('adminMsg').classList.add('hidden');renderSaved()}
+function adminMessage(en,hi){$('adminMsg').textContent=t(en,hi);$('adminMsg').classList.remove('hidden')}
+function makeKeyInputs(){
+ let n=Math.max(1,Math.min(300,Number($('aTotal').value)||1)),root=$('keyInputs');root.innerHTML='';
+ for(let i=1;i<=n;i++){
+  let card=document.createElement('div');card.className='question';
+  let h=document.createElement('strong');h.textContent='Question '+i;card.appendChild(h);
+  let q=document.createElement('div');q.className='field';
+  let ql=document.createElement('label');ql.textContent='Question text';let qi=document.createElement('textarea');qi.id='qtext'+i;qi.rows=2;qi.placeholder='Type the full question';qi.style='width:100%;padding:10px;border:1px solid #ccd7e5;border-radius:9px;font:inherit';
+  q.append(ql,qi);card.appendChild(q);
+  let opts=document.createElement('div');opts.className='grid';opts.style.marginTop='10px';
+  ['A','B','C','D'].forEach(letter=>{let f=document.createElement('div');f.className='field';let l=document.createElement('label');l.textContent='Option '+letter;let inp=document.createElement('input');inp.id='q'+i+'opt'+letter;inp.placeholder='Option '+letter;f.append(l,inp);opts.appendChild(f)});
+  card.appendChild(opts);
+  let f=document.createElement('div');f.className='field';f.style.marginTop='10px';let l=document.createElement('label');l.textContent='Official correct answer';let s=document.createElement('select');s.id='key'+i;s.innerHTML='<option value="">Not set</option>'+['A','B','C','D'].map(x=>'<option>'+x+'</option>').join('');f.append(l,s);card.appendChild(f);root.appendChild(card);
+ }
+}
+$('aTotal').onchange=makeKeyInputs;makeKeyInputs();
+function savePaper(){if(!logged)return;let state=$('aState').value.trim(),exam=$('aExam').value.trim(),date=$('aDate').value,shift=$('aShift').value.trim(),paper=$('aPaper').value.trim(),total=Number($('aTotal').value);if(!state||!exam||!date||!shift||!paper||!total){$('saveMsg').textContent='Please complete state, exam, date, shift, paper code and question count.';$('saveMsg').classList.remove('hidden');return}let key=[],questions=[];for(let i=1;i<=total;i++){let correct=$('key'+i)?.value||'';key.push(correct);questions.push({text:$('qtext'+i)?.value||'',options:['A','B','C','D'].map(x=>$('q'+i+'opt'+x)?.value||''),correct});}let item={id:Date.now(),state,exam,date,shift,paper,total,marks:Number($('aCorrect').value)||0,negative:Number($('aNegative').value)||0,key,questions};db=db.filter(x=>!(x.state===state&&x.exam===exam&&x.date===date&&x.shift===shift&&x.paper===paper));db.push(item);localStorage.setItem('eg_papers',JSON.stringify(db));$('saveMsg').textContent='Answer key saved successfully.';$('saveMsg').classList.remove('hidden');renderSaved();refresh()}
+function renderSaved(){let root=$('savedPapers');root.innerHTML='';if(!db.length){root.textContent='No papers added yet.';return}db.forEach(x=>{let d=document.createElement('div');d.className='listitem';let s=document.createElement('span');s.textContent=x.state+' · '+x.exam+' · '+x.date+' · '+x.shift+' · '+x.paper+' ('+x.total+' Q)';let b=document.createElement('button');b.className='danger';b.textContent='Delete';b.style.float='right';b.onclick=()=>{if(confirm('Delete this paper?')){db=db.filter(y=>y.id!==x.id);localStorage.setItem('eg_papers',JSON.stringify(db));renderSaved();refresh()}};d.append(s,b);root.append(d)})}
+refresh();
+</script>
+<script>
+let sscResponseRows=[];
+function normAnswer(v){
+ const x=String(v??'').trim().toUpperCase();
+ if(!x || /NOT\s*ANSWERED|NOT\s*ATTEMPTED|--|N\/A/.test(x)) return '';
+ const m=x.match(/\b(OPTION\s*)?([A-E])\b/); return m?m[2]:x;
+}
+function parseCsv(text){
+ const rows=[]; let row=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'&&text[i+1]==='"'&&quoted){cell+='"';i++;}else if(c==='"'){quoted=!quoted;}else if(c===','&&!quoted){row.push(cell);cell='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell='';}else cell+=c;}
+ row.push(cell);if(row.some(v=>v.trim()))rows.push(row);return rows;
+}
+function headerIndex(headers,patterns){return headers.findIndex(h=>patterns.some(p=>p.test(String(h).replace(/\s+/g,' ').trim())))}
+function parseResponseHtml(html){
+ const doc=new DOMParser().parseFromString(html,'text/html'),out=[];
+ // Table-based response exports: locate headers and map rows by Question ID / chosen answer / correct answer.
+ doc.querySelectorAll('table').forEach(table=>{
+  const trs=[...table.querySelectorAll('tr')]; if(trs.length<2)return;
+  const hs=[...trs[0].querySelectorAll('th,td')].map(c=>c.textContent.trim().toLowerCase());
+  const qi=headerIndex(hs,[/question\s*(id|no|number)/,/^qid$/]), ai=headerIndex(hs,[/chosen|candidate.?s answer|your answer|response|marked answer/]), ci=headerIndex(hs,[/correct answer|official answer|answer key/]);
+  if(qi<0||ai<0)return;
+  trs.slice(1).forEach(tr=>{const cells=[...tr.querySelectorAll('th,td')].map(c=>c.textContent.trim());if(cells.length>Math.max(qi,ai)){const id=cells[qi].trim();if(id)out.push({id,chosen:normAnswer(cells[ai]),correct:ci>=0?normAnswer(cells[ci]):''});}});
+ });
+ // Common SSC-style question blocks with labels in the same container.
+ if(!out.length){
+  const blocks=[...doc.querySelectorAll('.question, .question-pnl, .questionRow, .question-container, .questionBlock, li')];
+  blocks.forEach(b=>{const txt=b.innerText||b.textContent||'';const id=(txt.match(/Question\s*(?:ID|No\.?|Number)\s*[:#-]?\s*([A-Z0-9_-]+)/i)||[])[1];if(!id)return;
+   const chosen=(txt.match(/(?:Chosen|Candidate'?s|Your|Marked)\s*(?:Option|Answer|Response)\s*[:\-]?\s*(?:Option\s*)?([A-E])/i)||[])[1]||'';
+   const correct=(txt.match(/(?:Correct|Official)\s*Answer\s*[:\-]?\s*(?:Option\s*)?([A-E])/i)||[])[1]||'';
+   out.push({id,chosen:normAnswer(chosen),correct:normAnswer(correct)});
+  });
+ }
+ return out;
+}
+function openSscUrl(){
+ const u=$('sscUrl').value.trim();
+ try{const x=new URL(u);if(!['http:','https:'].includes(x.protocol))throw 0;window.open(x.href,'_blank','noopener');}
+ catch(e){$('sscStatus').textContent='Please enter a valid http or https URL.';$('sscStatus').classList.remove('hidden');}
+}
+async function calculateFromUrl(){
+ const status=$('sscStatus'),result=$('sscResult'),url=$('sscUrl').value.trim();
+ status.classList.remove('hidden');result.classList.add('hidden');
+ if(!url){status.textContent='Please paste the SSC answer-key URL first.';return;}
+ let u;try{u=new URL(url);if(!['http:','https:'].includes(u.protocol))throw 0;}catch(e){status.textContent='Please enter a valid http or https URL.';return;}
+ status.textContent='Reading the public response-sheet URL through EXAM GURU server…';
+ try{
+  const response=await fetch('/api/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u.href,marks:Number($('sscMarks').value),negative:Number($('sscNegative').value)})});
+  const payload=await response.json();
+  if(!response.ok)throw new Error(payload.error||('Server returned HTTP '+response.status+'.'));
+  const rows=payload.questions||[];
+  if(!rows.length)throw new Error('The page opened, but its Question ID and Chosen Option fields were not recognized. The SSC page format may need a format-specific parser.');
+  const marks=Number($('sscMarks').value),negative=Number($('sscNegative').value);
+  if(!Number.isFinite(marks)||!Number.isFinite(negative)||marks<0||negative<0)throw new Error('Enter valid non-negative marking values.');
+  let correct=0,wrong=0,blank=0,unkeyed=0,score=0;
+  rows.forEach(r=>{if(!r.chosen)blank++;else if(!r.correct)unkeyed++;else if(r.chosen===r.correct){correct++;score+=marks;}else{wrong++;score-=negative;}});
+  let out='<h2>SSC Score Report</h2><div class="result"><div class="metric"><b>'+correct+'</b><span>Correct</span></div><div class="metric"><b>'+wrong+'</b><span>Wrong</span></div><div class="metric"><b>'+blank+'</b><span>Blank</span></div><div class="metric"><b>'+score.toFixed(2)+'</b><span>Calculated marks</span></div></div><p class="small muted">Detected '+rows.length+' questions · '+unkeyed+' attempted answers could not be scored because an official answer was missing.</p><h3>Question-wise review</h3>';
+  rows.forEach((r,i)=>{const st=!r.chosen?'Not answered':!r.correct?'Official answer missing':r.chosen===r.correct?'Correct':'Wrong';out+='<div class="question"><strong>Question ID: '+escapeHtml(r.id||String(i+1))+'</strong><div class="small">Your answer: '+escapeHtml(r.chosen||'Not answered')+'</div><div class="small">Official answer: '+escapeHtml(r.correct||'Not available')+'</div><div class="small"><b>'+st+'</b></div></div>';});
+  result.innerHTML=out;result.className='panel';result.classList.remove('hidden');
+  status.textContent='Successfully detected '+rows.length+' question(s) from the URL.';
+ }catch(e){
+  status.textContent='Could not calculate from this URL. '+e.message+' The server cannot bypass login, CAPTCHA, or anti-bot protection. Only publicly accessible response-sheet pages can be processed.';
+ }
+}
+function clearSscData(){ $('sscUrl').value='';$('sscStatus').classList.add('hidden');$('sscResult').classList.add('hidden');sscResponseRows=[]; }
+</script>
+
+</body></html>
